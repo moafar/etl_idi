@@ -1,0 +1,117 @@
+Listado de celdas de código con etiquetas y docstrings del notebook _02_actividad.ipynb
+
+------------------------------------------------------------
+
+1. [P01-1]
+"""Define constantes base del prototipo ACTIVIDAD y valida la existencia del archivo fuente."""
+
+2. [P02-1]
+"""Lee la hoja fuente de ACTIVIDAD y construye df_base con validaciones estrictas de lectura."""
+
+3. [A02-1]
+"""Inspecciona los nombres reales de columnas de df_base tras la lectura inicial."""
+
+4. [P03-1]
+"""Construye df_work de ACTIVIDAD con selección explícita de columnas fuente y nombres técnicos normalizados."""
+
+5. [A03-1]
+"""Muestra una muestra controlada de df_work para inspeccionar el grano aparente del origen ACTIVIDAD."""
+
+6. [A03-2]
+"""Audita duplicados sobre una combinación candidata de grano del origen ACTIVIDAD."""
+
+7. [P04-1]
+"""Deriva columnas temporales base en df_work y valida coherencia estricta con DataPrestacio."""
+
+8. [A04-1]
+"""Audita la cardinalidad temporal de ACTIVIDAD para decidir el grano temporal analítico."""
+
+9. [A04-2]
+"""Audita la calidad de HoraPrestacio como componente temporal complementaria del origen ACTIVIDAD."""
+
+10. [A04-3]
+"""Audita DataPrestacio como base de una DimFecha compartida a grano diario."""
+
+11. [P05-1]
+"""Construye dim_fecha diaria compartida desde DataPrestacio con validaciones estrictas."""
+
+12. [A05-2]
+"""Audita la estructura y el contenido básico de dim_fecha diaria."""
+
+13. [A06-1]
+"""Auditoría previa de la consistencia semántica de los atributos candidatos de la futura dim_centro en ACTIVIDAD."""
+
+14. [P06-1]
+"""Construye dim_centro conformada desde ACTIVIDAD usando DireccioClinica como CentroTerritorial."""
+
+15. [A06-2]
+"""Audita la estructura y el contenido básico de dim_centro conformada construida desde ACTIVIDAD."""
+
+16. [A07-1]
+"""Auditoría previa de la consistencia semántica de los atributos candidatos de la futura dim_prestacion en ACTIVIDAD."""
+
+17. [P07-1]
+"""Construye dim_prestacion desde ACTIVIDAD con PrestacioNivell9Desc como clave natural y PrestacioDescripcio como atributo descriptivo."""
+
+18. [A07-2]
+"""Audita la estructura y el contenido básico de dim_prestacion construida desde ACTIVIDAD."""
+
+19. [A08-1]
+"""Auditoría previa de la consistencia semántica de los atributos candidatos de la futura dim_solicitant en ACTIVIDAD."""
+
+20. [A08-2]
+"""Lista los casos conflictivos donde una misma UpSolicitantCorregida aparece con más de un UpSolicitantTipus."""
+
+21. [A08-3]
+"""Auditoría previa de la cardinalidad de UtSolicitantDesc por UpSolicitantCorregida para decidir su tratamiento en dim_solicitant."""
+
+22. [A08-4]
+"""Auditoría previa de la dependencia funcional de ResumSolicitant respecto de UpSolicitantCorregida."""
+
+23. [P08-1]
+"""Construye dim_solicitant desde ACTIVIDAD con atributos estables por UpSolicitantCorregida."""
+
+24. [A08-5]
+"""Audita la estructura y el contenido básico de dim_solicitant construida desde ACTIVIDAD."""
+
+25. [A09-1]
+"""Auditoría previa de la consistencia semántica de MaquinaPrestacioCodi y MaquinaDescripcio para decidir si construir dim_maquina."""
+
+26. [P09-1]
+"""Construye dim_maquina desde ACTIVIDAD con MaquinaPrestacioCodi como clave natural y MaquinaDescripcio como atributo descriptivo."""
+
+27. [A09-1]
+"""Audita la estructura y el contenido básico de dim_maquina construida desde ACTIVIDAD."""
+
+28. [A10-1]
+"""Auditoría previa de duplicados del hecho candidato sin PacientNHC para decidir si el paciente forma parte del grano analítico."""
+
+29. [A10-2]
+"""Auditoría previa de duplicados del hecho candidato incluyendo PacientNHC pero excluyendo HoraPrestacio."""
+
+30. [A10-3]
+"""Auditoría previa de duplicados del hecho candidato incluyendo PacientNHC y HoraPrestacio."""
+
+31. [A10-4]
+"""Auditoría previa de la medida NumeroPrestacions respecto del grano completo del hecho ACTIVIDAD."""
+
+32. [P10-1]
+"""Construye fact_actividad resolviendo CentroKey contra la dim_centro conformada basada en CentroTerritorial."""
+
+33. [A12-1]
+"""Audita la cardinalidad básica de PacientNHC para decidir la construcción inicial de dim_paciente."""
+
+34. [P11-1]
+"""Construye dim_paciente desde ACTIVIDAD con PacientNHC como clave natural mínima."""
+
+35. [A12-2]
+"""Audita la estructura y el contenido básico de dim_paciente construida desde ACTIVIDAD."""
+
+36. [P12-1]
+"""Construye fact_actividad resolviendo claves de dimensión sobre el grano evento confirmado."""
+
+37. [A13-1]
+"""Audita la estructura, cardinalidad y muestra básica de fact_actividad."""
+
+38. [A13-2]
+"""Ejecuta reconciliaciones principales entre df_work y fact_actividad a nivel total y por dimensiones clave."""

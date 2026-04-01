@@ -1,0 +1,15 @@
+__pycache__/
+.pytest_cache/
+.mypy_cache/
+.venv/
+.env
+*.pyc
+logs/*.log
+data/raw/*
+data/interim/*
+data/processed/*
+data/duckdb/*.duckdb
+!data/raw/.gitkeep
+!data/interim/.gitkeep
+!data/processed/.gitkeep
+!data/duckdb/.gitkeep

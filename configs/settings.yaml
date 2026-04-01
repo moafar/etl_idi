@@ -1,0 +1,35 @@
+app:
+  name: etl_idi
+  env: dev
+
+paths:
+  raw_dir: data/raw
+  interim_dir: data/interim
+  processed_dir: data/processed
+  duckdb_path: data/duckdb/etl_idi_dw.duckdb
+
+database:
+  schema: dw
+  tables:
+    dim_fecha: dim_fecha
+    dim_centro: dim_centro
+    dim_prestacion: dim_prestacion
+    dim_solicitant: dim_solicitant
+    dim_estado_prestacion: dim_estado_prestacion
+    dim_maquina: dim_maquina
+    dim_paciente: dim_paciente
+    fact_demanda: fact_demanda
+    fact_actividad: fact_actividad
+    etl_load_control: etl_load_control
+
+demanda:
+  source_sheet_name: Sheet1
+  source_column_mapping_path: configs/mappings/demanda_mensual_columns.yaml
+  process_name: demanda_mensual
+  allow_multiple_months_per_file: false
+
+actividad:
+  source_sheet_name: Sheet1
+  source_column_mapping_path: configs/mappings/actividad_mensual_columns.yaml
+  process_name: actividad_mensual
+  allow_multiple_months_per_file: false

@@ -1,0 +1,1 @@
+PYTHONPATH=src python -m etl_idi.cli.main actividad-mensual "/home/rom/etl_idi/data/raw/actividad/2026/activitat_actual_202601.xlsx" --sheet-name Activitat
