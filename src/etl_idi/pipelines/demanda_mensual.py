@@ -1,9 +1,11 @@
 # /home/rom/etl_idi/src/etl_idi/pipelines/demanda_mensual.py
-"""Pipeline mensual de demanda."""
+"""Pipeline mensual de DEMANDA desde la lectura del archivo fuente hasta la persistencia transaccional en DuckDB."""
 
 from __future__ import annotations
 
 from pathlib import Path
+
+import pandas as pd
 
 from etl_idi.config.settings import load_settings
 from etl_idi.io.xlsx_reader import read_xlsx
@@ -17,14 +19,12 @@ from etl_idi.facts.fact_demanda import build_fact_demanda
 from etl_idi.validation.period_checks import derive_single_anio_mes_from_df_work
 from etl_idi.validation.fact_demanda_checks import validate_fact_demanda_all
 from etl_idi.io.file_fingerprint import sha256_file
-
 from etl_idi.io.logging_utils import (
     build_log_context,
     get_logger_adapter,
     set_anio_mes,
     set_source_hash,
 )
-
 from etl_idi.db.duckdb_client import DuckDBClient
 from etl_idi.repositories.fact_demanda_repository import month_exists
 from etl_idi.repositories.load_control_repository import file_hash_exists
@@ -223,7 +223,6 @@ def run_demanda_mensual(
             "surrogate_key_col": "PrestacionKey",
             "attribute_cols": [
                 "PrestacioDescripcio",
-                "PrestacioNivell1Desc",
             ],
         },
         {
@@ -281,7 +280,7 @@ def run_demanda_mensual(
             },
             {
                 "dimension_table": "dim_solicitant",
-                "fact_join_col": "UpSolicitantCorregida",
+                "fact_join_col": "UPSolicitantCorregida",
                 "dimension_join_col": "UPSolicitantCorregida",
                 "dimension_key_col": "SolicitantKey",
             },

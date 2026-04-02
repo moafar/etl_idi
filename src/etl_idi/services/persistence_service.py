@@ -45,7 +45,6 @@ def _assert_dimension_specs(dimension_specs: Any) -> list[dict[str, Any]]:
         f"'dimension_specs' debe ser list. "
         f"Tipo recibido: {type(dimension_specs).__name__}."
     )
-    assert dimension_specs, "'dimension_specs' no puede estar vacío."
 
     validated_specs: list[dict[str, Any]] = []
 

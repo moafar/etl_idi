@@ -9,6 +9,7 @@ import pandas as pd
 
 from etl_idi.config.settings import load_settings
 from etl_idi.db.duckdb_client import DuckDBClient
+from etl_idi.dimensions.dim_centro import build_dim_centro
 from etl_idi.dimensions.dim_fecha import build_dim_fecha
 from etl_idi.dimensions.dim_maquina import build_dim_maquina
 from etl_idi.dimensions.dim_paciente import build_dim_paciente
@@ -31,6 +32,7 @@ from etl_idi.services.monthly_load_guard_service import (
 from etl_idi.services.persistence_service import persist_dataset_transactional
 from etl_idi.transforms.actividad_work import build_df_work
 from etl_idi.validation.period_checks import derive_single_anio_mes_from_df_work
+from etl_idi.validation.fact_actividad_checks import validate_fact_actividad_all
 
 
 def _load_shared_dimension(
@@ -251,21 +253,15 @@ def run_actividad_mensual(
         "Hay valores vacíos en 'PrestacioNivell9Desc' antes del upsert previo de dim_prestacion."
     )
 
-    df_prestacion_incoming["PrestacioNivell1Desc"] = pd.Series(
-        [None] * len(df_prestacion_incoming),
-        index=df_prestacion_incoming.index,
-        dtype="object",
-    )
-
     duplicated_prestacion_payload = (
         df_prestacion_incoming
         .drop_duplicates()
-        .groupby("PrestacioNivell9Desc")[["PrestacioDescripcio", "PrestacioNivell1Desc"]]
+        .groupby("PrestacioNivell9Desc")["PrestacioDescripcio"]
         .nunique(dropna=False)
     )
 
     inconsistent_prestacion_payload = duplicated_prestacion_payload.loc[
-        duplicated_prestacion_payload["PrestacioDescripcio"] > 1
+        duplicated_prestacion_payload > 1
     ]
     assert inconsistent_prestacion_payload.empty, (
         "Hay valores de 'PrestacioNivell9Desc' asociados a más de una "
@@ -293,7 +289,6 @@ def run_actividad_mensual(
             surrogate_key_col="PrestacionKey",
             attribute_cols=[
                 "PrestacioDescripcio",
-                "PrestacioNivell1Desc",
             ],
         )
     finally:
@@ -309,27 +304,27 @@ def run_actividad_mensual(
     df_solicitant_incoming = df_work.loc[
         :,
         [
-            "UpSolicitantCorregida",
-            "UpSolicitantEntitatCorregida",
+            "UPSolicitantCorregida",
+            "UPSolicitantEntitatCorregida",
             "ResumSolicitant",
         ],
     ].copy()
 
-    assert df_solicitant_incoming["UpSolicitantCorregida"].notna().all(), (
-        "Hay valores nulos en 'UpSolicitantCorregida' antes del upsert previo de dim_solicitant."
+    assert df_solicitant_incoming["UPSolicitantCorregida"].notna().all(), (
+        "Hay valores nulos en 'UPSolicitantCorregida' antes del upsert previo de dim_solicitant."
     )
-    assert df_solicitant_incoming["UpSolicitantEntitatCorregida"].notna().all(), (
-        "Hay valores nulos en 'UpSolicitantEntitatCorregida' antes del upsert previo de dim_solicitant."
+    assert df_solicitant_incoming["UPSolicitantEntitatCorregida"].notna().all(), (
+        "Hay valores nulos en 'UPSolicitantEntitatCorregida' antes del upsert previo de dim_solicitant."
     )
     assert df_solicitant_incoming["ResumSolicitant"].notna().all(), (
         "Hay valores nulos en 'ResumSolicitant' antes del upsert previo de dim_solicitant."
     )
 
-    assert (df_solicitant_incoming["UpSolicitantCorregida"].astype(str).str.strip() != "").all(), (
-        "Hay valores vacíos en 'UpSolicitantCorregida' antes del upsert previo de dim_solicitant."
+    assert (df_solicitant_incoming["UPSolicitantCorregida"].astype(str).str.strip() != "").all(), (
+        "Hay valores vacíos en 'UPSolicitantCorregida' antes del upsert previo de dim_solicitant."
     )
-    assert (df_solicitant_incoming["UpSolicitantEntitatCorregida"].astype(str).str.strip() != "").all(), (
-        "Hay valores vacíos en 'UpSolicitantEntitatCorregida' antes del upsert previo de dim_solicitant."
+    assert (df_solicitant_incoming["UPSolicitantEntitatCorregida"].astype(str).str.strip() != "").all(), (
+        "Hay valores vacíos en 'UPSolicitantEntitatCorregida' antes del upsert previo de dim_solicitant."
     )
     assert (df_solicitant_incoming["ResumSolicitant"].astype(str).str.strip() != "").all(), (
         "Hay valores vacíos en 'ResumSolicitant' antes del upsert previo de dim_solicitant."
@@ -338,24 +333,24 @@ def run_actividad_mensual(
     solicitant_entity_counts = (
         df_solicitant_incoming
         .drop_duplicates()
-        .groupby("UpSolicitantCorregida", dropna=False)["UpSolicitantEntitatCorregida"]
+        .groupby("UPSolicitantCorregida", dropna=False)["UPSolicitantEntitatCorregida"]
         .nunique(dropna=False)
     )
     conflicting_solicitant_entity = solicitant_entity_counts.loc[solicitant_entity_counts > 1]
     assert conflicting_solicitant_entity.empty, (
-        "Una misma 'UpSolicitantCorregida' aparece asociada a más de una "
-        "'UpSolicitantEntitatCorregida' en el payload de upsert previo de dim_solicitant."
+        "Una misma 'UPSolicitantCorregida' aparece asociada a más de una "
+        "'UPSolicitantEntitatCorregida' en el payload de upsert previo de dim_solicitant."
     )
 
     solicitant_resum_counts = (
         df_solicitant_incoming
         .drop_duplicates()
-        .groupby("UpSolicitantCorregida", dropna=False)["ResumSolicitant"]
+        .groupby("UPSolicitantCorregida", dropna=False)["ResumSolicitant"]
         .nunique(dropna=False)
     )
     conflicting_solicitant_resum = solicitant_resum_counts.loc[solicitant_resum_counts > 1]
     assert conflicting_solicitant_resum.empty, (
-        "Una misma 'UpSolicitantCorregida' aparece asociada a más de un "
+        "Una misma 'UPSolicitantCorregida' aparece asociada a más de un "
         "'ResumSolicitant' en el payload de upsert previo de dim_solicitant."
     )
 
@@ -364,19 +359,14 @@ def run_actividad_mensual(
         .drop_duplicates()
         .sort_values(
             by=[
-                "UpSolicitantCorregida",
-                "UpSolicitantEntitatCorregida",
+                "UPSolicitantCorregida",
+                "UPSolicitantEntitatCorregida",
                 "ResumSolicitant",
             ],
             kind="stable",
         )
         .reset_index(drop=True)
     )
-
-    df_solicitant_incoming = df_solicitant_incoming.rename(columns={
-        "UpSolicitantCorregida": "UPSolicitantCorregida",
-        "UpSolicitantEntitatCorregida": "UPSolicitantEntitatCorregida",
-    })
 
     client = DuckDBClient(db_path)
     try:
@@ -398,6 +388,29 @@ def run_actividad_mensual(
     logger.info(
         "Upsert previo de dim_solicitant compartida completado.",
         extra={"dim_solicitant_incoming_rows": str(df_solicitant_incoming.shape[0])},
+    )
+
+    logger.info("Inicio de upsert previo de dim_centro compartida.")
+
+    dim_centro_incoming = build_dim_centro(df_work=df_work)
+
+    client = DuckDBClient(db_path)
+    try:
+        upsert_dimension_by_natural_key(
+            connection=client.connection,
+            schema=schema,
+            table_name="dim_centro",
+            df_dim=dim_centro_incoming,
+            natural_key_col="CentroTerritorial",
+            surrogate_key_col="CentroKey",
+            attribute_cols=[],
+        )
+    finally:
+        client.close()
+
+    logger.info(
+        "Upsert previo de dim_centro compartida completado.",
+        extra={"dim_centro_incoming_rows": str(dim_centro_incoming.shape[0])},
     )
 
     logger.info("Inicio de carga de dimensiones compartidas desde DuckDB.")
@@ -458,13 +471,91 @@ def run_actividad_mensual(
         },
     )
 
-    logger.info("Inicio de construcción de dimensiones nuevas de ACTIVIDAD.")
+    logger.info("Inicio de construcción de dimensiones específicas de ACTIVIDAD.")
 
-    dim_maquina = build_dim_maquina(df_work=df_work)
-    dim_paciente = build_dim_paciente(df_work=df_work)
+    dim_maquina_incoming = build_dim_maquina(df_work=df_work)
+    dim_paciente_incoming = build_dim_paciente(df_work=df_work)
 
     logger.info(
-        "Construcción de dimensiones nuevas completada.",
+        "Construcción de payloads de dimensiones específicas de ACTIVIDAD completada.",
+        extra={
+            "dim_maquina_incoming_rows": str(dim_maquina_incoming.shape[0]),
+            "dim_paciente_incoming_rows": str(dim_paciente_incoming.shape[0]),
+        },
+    )
+
+    logger.info("Inicio de upsert previo de dim_maquina.")
+
+    client = DuckDBClient(db_path)
+    try:
+        upsert_dimension_by_natural_key(
+            connection=client.connection,
+            schema=schema,
+            table_name="dim_maquina",
+            df_dim=dim_maquina_incoming,
+            natural_key_col="MaquinaPrestacioCodi",
+            surrogate_key_col="MaquinaKey",
+            attribute_cols=[
+                "MaquinaDescripcio",
+            ],
+        )
+    finally:
+        client.close()
+
+    logger.info(
+        "Upsert previo de dim_maquina completado.",
+        extra={"dim_maquina_incoming_rows": str(dim_maquina_incoming.shape[0])},
+    )
+
+    logger.info("Inicio de upsert previo de dim_paciente.")
+
+    client = DuckDBClient(db_path)
+    try:
+        upsert_dimension_by_natural_key(
+            connection=client.connection,
+            schema=schema,
+            table_name="dim_paciente",
+            df_dim=dim_paciente_incoming,
+            natural_key_col="PacientNHC",
+            surrogate_key_col="PacienteKey",
+            attribute_cols=[],
+        )
+    finally:
+        client.close()
+
+    logger.info(
+        "Upsert previo de dim_paciente completado.",
+        extra={"dim_paciente_incoming_rows": str(dim_paciente_incoming.shape[0])},
+    )
+
+    logger.info("Inicio de recarga de dimensiones nuevas desde DuckDB.")
+
+    client = DuckDBClient(db_path)
+    try:
+        dim_maquina = _load_shared_dimension(
+            connection=client.connection,
+            schema=schema,
+            table_name="dim_maquina",
+            required_columns=[
+                "MaquinaKey",
+                "MaquinaPrestacioCodi",
+                "MaquinaDescripcio",
+            ],
+        )
+        dim_paciente = _load_shared_dimension(
+            connection=client.connection,
+            schema=schema,
+            table_name="dim_paciente",
+            required_columns=[
+                "PacienteKey",
+                "PacientNHC",
+            ],
+        )
+    finally:
+        client.close()
+
+    logger.info(
+        "Recarga de dimensiones nuevas completada.",
         extra={
             "dim_maquina_rows": str(dim_maquina.shape[0]),
             "dim_paciente_rows": str(dim_paciente.shape[0]),
@@ -488,24 +579,20 @@ def run_actividad_mensual(
         extra={"fact_actividad_rows": str(fact_actividad.shape[0])},
     )
 
-    dimension_specs = [
-        {
-            "table_name": "dim_maquina",
-            "df_dim": dim_maquina,
-            "natural_key_col": "MaquinaPrestacioCodi",
-            "surrogate_key_col": "MaquinaKey",
-            "attribute_cols": [
-                "MaquinaDescripcio",
-            ],
-        },
-        {
-            "table_name": "dim_paciente",
-            "df_dim": dim_paciente,
-            "natural_key_col": "PacientNHC",
-            "surrogate_key_col": "PacienteKey",
-            "attribute_cols": [],
-        },
-    ]
+    validate_fact_actividad_all(
+        df_work=df_work,
+        fact_actividad=fact_actividad,
+        dim_fecha=dim_fecha,
+        dim_centro=dim_centro,
+        dim_prestacion=dim_prestacion,
+        dim_solicitant=dim_solicitant,
+        dim_maquina=dim_maquina,
+        dim_paciente=dim_paciente,
+    )
+
+    logger.info("Validaciones completas de fact_actividad completadas correctamente.")    
+
+    dimension_specs = []
 
     fact_spec = {
         "table_name": "fact_actividad",

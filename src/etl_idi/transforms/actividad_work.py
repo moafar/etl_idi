@@ -64,11 +64,28 @@ def build_df_work(df_base: pd.DataFrame, mapping_path: str | Path) -> pd.DataFra
     df_work = df_base.loc[:, list(mapping.keys())].copy()
     df_work = df_work.rename(columns=mapping)
 
+    df_work = df_work.rename(columns={
+        "UpSolicitantCorregida": "UPSolicitantCorregida",
+        "UpSolicitantEntitatCorregida": "UPSolicitantEntitatCorregida",
+    })    
+
     assert df_work.shape[1] == len(mapping), (
         "El número de columnas de df_work no coincide con el mapping definido."
     )
-    assert list(df_work.columns) == list(mapping.values()), (
-        "Los nombres técnicos finales de df_work no coinciden con lo definido."
+
+    expected_columns = list(mapping.values())
+    expected_columns = [
+        "UPSolicitantCorregida" if col == "UpSolicitantCorregida" else col
+        for col in expected_columns
+    ]
+    expected_columns = [
+        "UPSolicitantEntitatCorregida" if col == "UpSolicitantEntitatCorregida" else col
+        for col in expected_columns
+    ]
+
+    assert list(df_work.columns) == expected_columns, (
+        "Los nombres técnicos finales de df_work no coinciden con lo definido "
+        "tras normalizar la nomenclatura canónica de Solicitant."
     )
 
     duplicated_target_columns = pd.Index(df_work.columns)[pd.Index(df_work.columns).duplicated()].tolist()
@@ -81,7 +98,7 @@ def build_df_work(df_base: pd.DataFrame, mapping_path: str | Path) -> pd.DataFra
         "CentreCodi",
         "DataPrestacio",
         "ResumSolicitant",
-        "UpSolicitantCorregida",
+        "UPSolicitantCorregida",
         "PrestacioNivell9Desc",
         "HoraPrestacio",
         "MaquinaPrestacioCodi",
@@ -101,7 +118,7 @@ def build_df_work(df_base: pd.DataFrame, mapping_path: str | Path) -> pd.DataFra
         "CentreCodi",
         "DataPrestacio",
         "ResumSolicitant",
-        "UpSolicitantCorregida",
+        "UPSolicitantCorregida",
         "PrestacioNivell9Desc",
         "HoraPrestacio",
         "PacientNHC",
@@ -115,7 +132,7 @@ def build_df_work(df_base: pd.DataFrame, mapping_path: str | Path) -> pd.DataFra
     required_non_empty_str_columns = [
         "CentreCodi",
         "ResumSolicitant",
-        "UpSolicitantCorregida",
+        "UPSolicitantCorregida",
         "PrestacioNivell9Desc",
         "HoraPrestacio",
         "PacientNHC",

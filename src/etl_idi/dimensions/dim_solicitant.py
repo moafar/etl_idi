@@ -13,8 +13,8 @@ def build_dim_solicitant(df_work: pd.DataFrame) -> pd.DataFrame:
     assert not df_work.empty, "'df_work' no puede estar vacío."
 
     required_columns = [
-        "UpSolicitantCorregida",
-        "UpSolicitantEntitatCorregida",
+        "UPSolicitantCorregida",
+        "UPSolicitantEntitatCorregida",
         "ResumSolicitant",
     ]
     missing_columns = [col for col in required_columns if col not in df_work.columns]
@@ -26,21 +26,21 @@ def build_dim_solicitant(df_work: pd.DataFrame) -> pd.DataFrame:
 
     df_solicitant_src = df_work.loc[:, required_columns].copy()
 
-    assert df_solicitant_src["UpSolicitantCorregida"].notna().all(), (
-        "Hay valores nulos en 'UpSolicitantCorregida' al construir dim_solicitant."
+    assert df_solicitant_src["UPSolicitantCorregida"].notna().all(), (
+        "Hay valores nulos en 'UPSolicitantCorregida' al construir dim_solicitant."
     )
-    assert df_solicitant_src["UpSolicitantEntitatCorregida"].notna().all(), (
-        "Hay valores nulos en 'UpSolicitantEntitatCorregida' al construir dim_solicitant."
+    assert df_solicitant_src["UPSolicitantEntitatCorregida"].notna().all(), (
+        "Hay valores nulos en 'UPSolicitantEntitatCorregida' al construir dim_solicitant."
     )
     assert df_solicitant_src["ResumSolicitant"].notna().all(), (
         "Hay valores nulos en 'ResumSolicitant' al construir dim_solicitant."
     )
 
-    assert (df_solicitant_src["UpSolicitantCorregida"].astype(str).str.strip() != "").all(), (
-        "Hay valores vacíos en 'UpSolicitantCorregida' al construir dim_solicitant."
+    assert (df_solicitant_src["UPSolicitantCorregida"].astype(str).str.strip() != "").all(), (
+        "Hay valores vacíos en 'UPSolicitantCorregida' al construir dim_solicitant."
     )
-    assert (df_solicitant_src["UpSolicitantEntitatCorregida"].astype(str).str.strip() != "").all(), (
-        "Hay valores vacíos en 'UpSolicitantEntitatCorregida' al construir dim_solicitant."
+    assert (df_solicitant_src["UPSolicitantEntitatCorregida"].astype(str).str.strip() != "").all(), (
+        "Hay valores vacíos en 'UPSolicitantEntitatCorregida' al construir dim_solicitant."
     )
     assert (df_solicitant_src["ResumSolicitant"].astype(str).str.strip() != "").all(), (
         "Hay valores vacíos en 'ResumSolicitant' al construir dim_solicitant."
@@ -49,29 +49,29 @@ def build_dim_solicitant(df_work: pd.DataFrame) -> pd.DataFrame:
     entity_per_up = (
         df_solicitant_src
         .drop_duplicates()
-        .groupby("UpSolicitantCorregida", dropna=False)["UpSolicitantEntitatCorregida"]
+        .groupby("UPSolicitantCorregida", dropna=False)["UPSolicitantEntitatCorregida"]
         .nunique(dropna=False)
     )
 
     conflicting_up_entity = entity_per_up[entity_per_up > 1]
 
     assert conflicting_up_entity.empty, (
-        "Una misma 'UpSolicitantCorregida' aparece asociada a más de una "
-        "'UpSolicitantEntitatCorregida'. Casos conflictivos: "
+        "Una misma 'UPSolicitantCorregida' aparece asociada a más de una "
+        "'UPSolicitantEntitatCorregida'. Casos conflictivos: "
         f"{conflicting_up_entity.index.tolist()[:10]}"
     )
 
     resum_per_up = (
         df_solicitant_src
         .drop_duplicates()
-        .groupby("UpSolicitantCorregida", dropna=False)["ResumSolicitant"]
+        .groupby("UPSolicitantCorregida", dropna=False)["ResumSolicitant"]
         .nunique(dropna=False)
     )
 
     conflicting_up_resum = resum_per_up[resum_per_up > 1]
 
     assert conflicting_up_resum.empty, (
-        "Una misma 'UpSolicitantCorregida' aparece asociada a más de un "
+        "Una misma 'UPSolicitantCorregida' aparece asociada a más de un "
         "'ResumSolicitant'. Casos conflictivos: "
         f"{conflicting_up_resum.index.tolist()[:10]}"
     )
@@ -81,20 +81,14 @@ def build_dim_solicitant(df_work: pd.DataFrame) -> pd.DataFrame:
         .drop_duplicates()
         .sort_values(
             by=[
-                "UpSolicitantCorregida",
-                "UpSolicitantEntitatCorregida",
+                "UPSolicitantCorregida",
+                "UPSolicitantEntitatCorregida",
                 "ResumSolicitant",
             ],
             kind="stable",
         )
         .reset_index(drop=True)
     )
-
-    dim_solicitant = dim_solicitant.rename(columns={
-        "UpSolicitantCorregida": "UPSolicitantCorregida",
-        "UpSolicitantEntitatCorregida": "UPSolicitantEntitatCorregida",
-        "ResumSolicitant": "ResumSolicitant",
-    })
 
     dim_solicitant.insert(0, "SolicitantKey", range(1, len(dim_solicitant) + 1))
 

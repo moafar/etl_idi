@@ -116,15 +116,31 @@ def build_df_work(df_base: pd.DataFrame, mapping_path: str | Path) -> pd.DataFra
     df_work = df_base.loc[:, list(mapping.keys())].copy()
     df_work = df_work.rename(columns=mapping)
 
-    assert list(df_work.columns) == list(mapping.values()), (
-        "Los nombres técnicos finales de df_work no coinciden con lo definido."
+    df_work = df_work.rename(columns={
+        "UpSolicitantCorregida": "UPSolicitantCorregida",
+        "UpSolicitantEntitatCorregida": "UPSolicitantEntitatCorregida",
+    })
+
+    expected_columns = list(mapping.values())
+    expected_columns = [
+        "UPSolicitantCorregida" if col == "UpSolicitantCorregida" else col
+        for col in expected_columns
+    ]
+    expected_columns = [
+        "UPSolicitantEntitatCorregida" if col == "UpSolicitantEntitatCorregida" else col
+        for col in expected_columns
+    ]
+
+    assert list(df_work.columns) == expected_columns, (
+        "Los nombres técnicos finales de df_work no coinciden con lo definido "
+        "tras normalizar la nomenclatura canónica de Solicitant."
     )
 
     required_columns = [
         "CentreCodi",
         "UpSolicitantDesc",
-        "UpSolicitantCorregida",
-        "UpSolicitantEntitatCorregida",
+        "UPSolicitantCorregida",
+        "UPSolicitantEntitatCorregida",
         "PrestacioDescripcio",
         "PrestacioEstatCodi",
     ]
@@ -138,8 +154,8 @@ def build_df_work(df_base: pd.DataFrame, mapping_path: str | Path) -> pd.DataFra
 
     required_non_null_columns = [
         "CentreCodi",
-        "UpSolicitantCorregida",
-        "UpSolicitantEntitatCorregida",
+        "UPSolicitantCorregida",
+        "UPSolicitantEntitatCorregida",
         "PrestacioDescripcio",
         "PrestacioEstatCodi",
     ]
@@ -154,8 +170,8 @@ def build_df_work(df_base: pd.DataFrame, mapping_path: str | Path) -> pd.DataFra
 
     df_work["ResumSolicitant"] = df_work.apply(
         lambda row: _classify_resum_solicitant(
-            row["UpSolicitantEntitatCorregida"],
-            row["UpSolicitantCorregida"],
+            row["UPSolicitantEntitatCorregida"],
+            row["UPSolicitantCorregida"],
         ),
         axis=1,
     )

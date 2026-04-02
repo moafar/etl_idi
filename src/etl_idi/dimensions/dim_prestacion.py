@@ -1,4 +1,4 @@
-# src/etl_idi/dimensions/dim_prestacion.py
+# /home/rom/etl_idi/src/etl_idi/dimensions/dim_prestacion.py
 """Construye dim_prestacion desde df_work con validaciones estrictas."""
 
 from __future__ import annotations
@@ -15,7 +15,6 @@ def build_dim_prestacion(df_work: pd.DataFrame) -> pd.DataFrame:
     required_columns = [
         "PrestacioDescripcio",
         "PrestacioNivell9Desc",
-        "Nivell1Desc",
     ]
     missing_required_columns = [
         col for col in required_columns
@@ -46,31 +45,23 @@ def build_dim_prestacion(df_work: pd.DataFrame) -> pd.DataFrame:
         [
             "PrestacioDescripcio",
             "PrestacioNivell9Desc",
-            "Nivell1Desc",
         ],
     ].copy()
-
-    df_prestacion_source = df_prestacion_source.rename(
-        columns={"Nivell1Desc": "PrestacioNivell1Desc"}
-    )
 
     prestacion_attribute_counts = (
         df_prestacion_source
         .drop_duplicates()
-        .groupby("PrestacioNivell9Desc")[
-            ["PrestacioDescripcio", "PrestacioNivell1Desc"]
-        ]
+        .groupby("PrestacioNivell9Desc")["PrestacioDescripcio"]
         .nunique(dropna=False)
     )
 
     inconsistent_prestaciones = prestacion_attribute_counts.loc[
-        (prestacion_attribute_counts["PrestacioDescripcio"] > 1)
-        | (prestacion_attribute_counts["PrestacioNivell1Desc"] > 1)
+        prestacion_attribute_counts > 1
     ]
 
     assert inconsistent_prestaciones.empty, (
-        "Hay valores de 'PrestacioNivell9Desc' asociados a más de una combinación de "
-        "'PrestacioDescripcio' y 'PrestacioNivell1Desc' en dim_prestacion."
+        "Hay valores de 'PrestacioNivell9Desc' asociados a más de una "
+        "'PrestacioDescripcio' en dim_prestacion."
     )
 
     dim_prestacion = (
@@ -99,7 +90,6 @@ def build_dim_prestacion(df_work: pd.DataFrame) -> pd.DataFrame:
         "PrestacionKey",
         "PrestacioDescripcio",
         "PrestacioNivell9Desc",
-        "PrestacioNivell1Desc",
     ]
     assert list(dim_prestacion.columns) == expected_columns, (
         "El esquema final de dim_prestacion no coincide con el esperado."

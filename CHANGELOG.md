@@ -1,4 +1,30 @@
-# v0.9.0 - 2026-04-01
+## [v0.10.0] - 2026-04-02
+
+### Cambios principales
+
+- **Normalización de nomenclatura**: Unificación de los nombres de columnas relacionadas con Solicitant (`UPSolicitantCorregida`, `UPSolicitantEntitatCorregida`) en todos los pipelines, transformaciones y dimensiones. Se elimina la ambigüedad entre mayúsculas/minúsculas.
+- **Refactor de dimensiones compartidas**:
+  - `dim_prestacion`: Simplificación del contrato, eliminando la dependencia de `Nivell1Desc` y alineando la lógica con la ficha de acuerdos.
+  - `dim_maquina` y `dim_paciente`: Mejorada la resolución y persistencia de claves sustitutas para evitar incoherencias en cargas múltiples.
+  - Se añaden fichas de definición técnica para todas las dimensiones y hechos principales en la carpeta `fichas/`.
+- **Validaciones reforzadas**:
+  - Se incorpora un nuevo módulo de validaciones cruzadas para `fact_actividad` (`validation/fact_actividad_checks.py`), equiparando la cobertura de validaciones con `fact_demanda`.
+  - Validaciones de reconciliación por claves de negocio y grano en ambos pipelines.
+- **Refactor de pipelines**:
+  - `actividad_mensual.py`: Reestructura la carga de dimensiones específicas y compartidas, y añade validaciones post-carga.
+  - `demanda_mensual.py`: Ajustes menores en la secuencia de guardas y validaciones.
+- **Documentación y guías**:
+  - Ampliación de la guía de uso (`GUIA_USO.md`) con ejemplos de carga, inicialización y verificación de la base de datos.
+  - Se añade un backlog de inconsistencias y mejoras pendientes en `TODO.md`.
+
+### Correcciones y mejoras menores
+
+- Eliminación de código y repositorios no utilizados.
+- Corrección de comentarios y detalles cosméticos en mappings y scripts.
+
+---
+
+## v0.9.0 - 2026-04-01
 
 ## Resumen
 
@@ -358,14 +384,3 @@ La versión **v0.8.0** deja el proyecto en un estado en el que:
 - el data warehouse en DuckDB dispone de un modelo dimensional inicial;
 - la CLI permite operación reproducible;
 - la arquitectura base del proyecto queda preparada para extenderse con nuevos flujos, nuevas dimensiones y nuevos hechos.
-
-# v0.1.0 - 2026-03-26
-
-## Added
-- Scaffold inicial completo para la PoC DEMANDA.
-- Script `create_scaffold_demanda.sh` para recreación de estructura base.
-- Config centralizada en `configs/`.
-- Logging configurable por YAML.
-- Builders de dimensiones y hecho DEMANDA.
-- Capa DuckDB con repositories y servicios de carga.
-- Tabla de control de cargas prevista en DDL.

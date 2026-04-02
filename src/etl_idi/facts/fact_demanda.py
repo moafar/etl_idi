@@ -22,7 +22,7 @@ def build_fact_demanda(
         "DataPrestacio",
         "CentroTerritorial",
         "PrestacioNivell9Desc",
-        "UpSolicitantCorregida",
+        "UPSolicitantCorregida",
         "PrestacioEstatCodi",
         "NumeroPrestacions",
     ]
@@ -46,8 +46,8 @@ def build_fact_demanda(
     assert (fact_src["PrestacioNivell9Desc"].astype(str).str.strip() != "").all(), (
         "Hay valores vacíos en 'PrestacioNivell9Desc' al construir fact_demanda."
     )
-    assert (fact_src["UpSolicitantCorregida"].astype(str).str.strip() != "").all(), (
-        "Hay valores vacíos en 'UpSolicitantCorregida' al construir fact_demanda."
+    assert (fact_src["UPSolicitantCorregida"].astype(str).str.strip() != "").all(), (
+        "Hay valores vacíos en 'UPSolicitantCorregida' al construir fact_demanda."
     )
     assert (fact_src["PrestacioEstatCodi"].astype(str).str.strip() != "").all(), (
         "Hay valores vacíos en 'PrestacioEstatCodi' al construir fact_demanda."
@@ -76,7 +76,7 @@ def build_fact_demanda(
         "FechaNatural",
         "CentroTerritorial",
         "PrestacioNivell9Desc",
-        "UpSolicitantCorregida",
+        "UPSolicitantCorregida",
         "PrestacioEstatCodi",
     ]
 

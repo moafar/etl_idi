@@ -1,4 +1,4 @@
-# src/etl_idi/facts/fact_actividad.py
+# /home/rom/etl_idi/src/etl_idi/facts/fact_actividad.py
 """Construye FactActividad resolviendo claves de dimensión con validaciones estrictas."""
 
 from __future__ import annotations
@@ -27,7 +27,7 @@ def build_fact_actividad(
         "FechaNatural",
         "HoraPrestacio",
         "CentroTerritorial",
-        "UpSolicitantCorregida",
+        "UPSolicitantCorregida",
         "PrestacioNivell9Desc",
         "MaquinaPrestacioCodi",
         "PacientNHC",
@@ -85,8 +85,8 @@ def build_fact_actividad(
     assert (fact_src["CentroTerritorial"].astype(str).str.strip() != "").all(), (
         "Hay valores vacíos en 'CentroTerritorial' al construir fact_actividad."
     )
-    assert (fact_src["UpSolicitantCorregida"].astype(str).str.strip() != "").all(), (
-        "Hay valores vacíos en 'UpSolicitantCorregida' al construir fact_actividad."
+    assert (fact_src["UPSolicitantCorregida"].astype(str).str.strip() != "").all(), (
+        "Hay valores vacíos en 'UPSolicitantCorregida' al construir fact_actividad."
     )
     assert (fact_src["PrestacioNivell9Desc"].astype(str).str.strip() != "").all(), (
         "Hay valores vacíos en 'PrestacioNivell9Desc' al construir fact_actividad."
@@ -129,10 +129,26 @@ def build_fact_actividad(
         "No se pudo resolver 'PrestacionKey' para todos los registros de fact_actividad."
     )
 
+    fact_enriched["PacientNHC"] = fact_enriched["PacientNHC"].astype(str).str.strip()
+
+    dim_paciente_for_join = dim_paciente[["PacienteKey", "PacientNHC"]].copy()
+    dim_paciente_for_join["PacientNHC"] = (
+        dim_paciente_for_join["PacientNHC"].astype(str).str.strip()
+    )
+
+    fact_enriched = fact_enriched.merge(
+        dim_paciente_for_join,
+        on="PacientNHC",
+        how="left",
+        validate="many_to_one",
+    )
+    assert fact_enriched["PacienteKey"].notna().all(), (
+        "No se pudo resolver 'PacienteKey' para todos los registros de fact_actividad."
+    )
+
     fact_enriched = fact_enriched.merge(
         dim_solicitant[["SolicitantKey", "UPSolicitantCorregida"]],
-        left_on="UpSolicitantCorregida",
-        right_on="UPSolicitantCorregida",
+        on="UPSolicitantCorregida",
         how="left",
         validate="many_to_one",
     )
@@ -148,16 +164,6 @@ def build_fact_actividad(
     )
     assert fact_enriched["MaquinaKey"].notna().all(), (
         "No se pudo resolver 'MaquinaKey' para todos los registros de fact_actividad."
-    )
-
-    fact_enriched = fact_enriched.merge(
-        dim_paciente[["PacienteKey", "PacientNHC"]],
-        on="PacientNHC",
-        how="left",
-        validate="many_to_one",
-    )
-    assert fact_enriched["PacienteKey"].notna().all(), (
-        "No se pudo resolver 'PacienteKey' para todos los registros de fact_actividad."
     )
 
     fact_actividad = fact_enriched.loc[

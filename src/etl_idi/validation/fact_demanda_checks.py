@@ -121,7 +121,7 @@ def validate_fact_demanda_structure_and_grain(
         "FechaNatural",
         "CentroTerritorial",
         "PrestacioNivell9Desc",
-        "UpSolicitantCorregida",
+        "UPSolicitantCorregida",
         "PrestacioEstatCodi",
     ]
     expected_columns = grain_columns + ["NumeroPrestacions"]
@@ -209,14 +209,14 @@ def validate_fact_demanda_by_up_solicitant_corregida(
     df_work: pd.DataFrame,
     fact_demanda: pd.DataFrame,
 ) -> None:
-    """Compara el total de NumeroPrestacions por UpSolicitantCorregida."""
+    """Compara el total de NumeroPrestacions por UPSolicitantCorregida."""
 
     _validate_reconciliation_report_natural(
         source_df=df_work,
-        source_group_col="UpSolicitantCorregida",
+        source_group_col="UPSolicitantCorregida",
         fact_df=fact_demanda,
-        fact_group_col="UpSolicitantCorregida",
-        report_name="UpSolicitantCorregida",
+        fact_group_col="UPSolicitantCorregida",
+        report_name="UPSolicitantCorregida",
     )
 
 
